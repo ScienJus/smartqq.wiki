@@ -27,10 +27,16 @@ Referer：https://ui.ptlogin2.qq.com/cgi-bin/login?daid=164&target=self&style=16
 
 返回内容：
 
-扫描前：
+扫描前（未失效）：
 
 ```
 ptuiCB('66','0','','0','二维码未失效。（3203423232）','');
+```
+
+扫描前（已失效）：
+
+```
+ptuiCB('65','0','','0','二维码已失效。(4012918406)', '');
 ```
 
 扫描后，认证前：
@@ -101,5 +107,4 @@ Referer：http://d1.web2.qq.com/proxy.html?v=20151105001&callback=1&id=2
 - `uin`：在流程五中通过返回的 Json 得到（其实好像就是 qq 号）
 - `psessionid`：在流程五中通过返回的 Json 得到
 - `clientid`：固定值为`53999199`（注意是 Number 类型）
-
 
