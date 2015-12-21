@@ -1,0 +1,191 @@
+### 轮训消息
+
+请求方式：Post
+
+请求 URL：http://d1.web2.qq.com/channel/poll2
+
+Referer：http://d1.web2.qq.com/proxy.html?v=20151105001&callback=1&id=2
+
+请求参数只有一个`r`，值是一个 Json，内容为：
+
+```
+{
+    "ptwebqq": "#{ptwebqq}",
+    "clientid": 53999199,
+    "psessionid": "#{psessionid}",
+    "key": ""
+}
+```
+
+`ptwebqq`和`psessionid`都是登录后获得的参数。
+
+请求成功后返回的内容为:
+
+```
+{
+    "result": [
+        {
+            "poll_type": "message",
+            "value": {
+                "content": [
+                    [
+                        "font",
+                        {
+                            "color": "000000",
+                            "name": "微软雅黑",
+                            "size": 10,
+                            "style": [
+                                0,
+                                0,
+                                0
+                            ]
+                        }
+                    ],
+                    "好啊"
+                ],
+                "from_uin": 3785096088,
+                "msg_id": 25477,
+                "msg_type": 0,
+                "time": 1450686775,
+                "to_uin": 931996776
+            }
+        }
+    ],
+    "retcode": 0
+}
+```
+
+`retcode`为`0`表示此次请求成功，`poll_type`为`message`表示这是个普通消息。`from_uin`是用户的编号，可以用于发消息，但不是 qq 号。`to_uin`是接受者的标示，同时也是 qq 号。`time`为当前时间，`content[0]`为字体，后面为消息的内容。其他字段暂时不知道有何意义。
+
+如果为群消息，返回内容为：
+
+```
+{
+    "result": [
+        {
+            "poll_type": "group_message",
+            "value": {
+                "content": [
+                    [
+                        "font",
+                        {
+                            "color": "000000",
+                            "name": "微软雅黑",
+                            "size": 10,
+                            "style": [
+                                0,
+                                0,
+                                0
+                            ]
+                        }
+                    ],
+                    "好啊",
+                ],
+                "from_uin": 2323421101,
+                "group_code": 2323421101,
+                "msg_id": 50873,
+                "msg_type": 0,
+                "send_uin": 3680220215,
+                "time": 1450687625,
+                "to_uin": 931996776
+            }
+        }
+    ],
+    "retcode": 0
+}
+```
+
+其中`poll_type`会变成`group_message`，`group_code`和`from_uin`都为群的编号，可以用于发群消息，但不是群号。`send_uin`为发信息的用户的编号。其他的字段和上面的相同。
+
+这里有几点需要注意：
+
+1. 服务端收到这个请求后，如果没有新消息，会保持住一段时间的连接才会释放，所以最大连接时间不要设置太短。
+2. Web QQ 无法接受图片、@别人、自定义表情等消息
+3. 如果消息内容为表情，`content[1]`的内容就不是`String`类型了，而是一个`JSONArray`类型，里面有表情的编号。
+4. 所以`content`的长度并不一定只有2位，如果消息的内容为文字和表情的混排，那么`content`的每一位都是分割后的文字或表情。
+5. 这个请求有时候会返回`retcode`的值为`103`，此时需要通过网页登录 QQ，确认能收到消息后点击设置-退出登录。再重新尝试使用 Api。
+
+### 发送消息给好友
+
+请求方式：Post
+
+请求 URL：http://d1.web2.qq.com/channel/send_buddy_msg2
+
+Referer：http://d1.web2.qq.com/proxy.html?v=20151105001&callback=1&id=2
+
+请求参数只有一个`r`，值是一个 Json，内容为：
+
+```
+{
+    "to": #{group_uin},
+    "content": [
+        "#{msg}",
+        [
+            "font",
+            {
+                "name": "宋体",
+                "size": 10,
+                "style": [
+                    0,
+                    0,
+                    0
+                ],
+                "color": "000000"
+            }
+        ]
+    ].to_string(),
+    "face": 522,
+    "clientid": 53999199,
+    "msg_id": 65890001,
+    "psessionid": "#{psessionid}",
+}
+```
+
+`psessionid`是登录后获取的参数，`msg`是你需要发布的内容，`to`是用户编号，`msg_id`只要是一个比较大的数字即可，`face`暂时不知道有什么用。
+
+这里有一点需要注意的是，我在`content`的值后面加了一个`to_string`，因为它不是一个`JSONArray`类型，而是`String`类型，在`w.qq.com`上抓个包也可以发现。如果这里直接提交了一个`JSONArray`的话，应该会返回`1000001`错误。
+
+如果发送成功，会返回如下数据：
+
+```
+{
+    "errCode": 0,
+    "msg": "send ok"
+}
+```
+
+### 发送群消息
+
+请求 URL：http://d1.web2.qq.com/channel/send_qun_msg2
+
+Referer：http://d1.web2.qq.com/proxy.html?v=20151105001&callback=1&id=2
+
+请求参数只有一个`r`，值是一个 Json，内容为：
+
+```
+{
+    "group_uin": #{group_uin},
+    "content": [
+        "#{msg}",
+        [
+            "font",
+            {
+                "name": "宋体",
+                "size": 10,
+                "style": [
+                    0,
+                    0,
+                    0
+                ],
+                "color": "000000"
+            }
+        ]
+    ].to_string(),
+    "face": 522,
+    "clientid": 53999199,
+    "msg_id": 65890001,
+    "psessionid": "#{psessionid}",
+}
+```
+
+跟上面比只是将`to`替换成了`group_uin`，就不再重复了。
