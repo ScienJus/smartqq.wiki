@@ -4,7 +4,7 @@
 
 [收发消息][2]
 
-[获取好友、群列表][3]
+[获取好友、群、讨论组列表][3]
 
 
 [1]: https://github.com/ScienJus/smart-qq-java/wiki/%E7%99%BB%E5%BD%95-Api
