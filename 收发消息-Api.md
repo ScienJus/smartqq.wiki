@@ -97,13 +97,51 @@ Referer：http://d1.web2.qq.com/proxy.html?v=20151105001&callback=1&id=2
 
 其中`poll_type`会变成`group_message`，`group_code`和`from_uin`都为群的编号，可以用于发群消息，但不是群号。`send_uin`为发信息的用户的编号。其他的字段和上面的相同。
 
+如果是讨论组消息，`poll_type`会变为`discu_message`，`did`为讨论组的编号，其他的字段都和群消息相同。
+
+```
+```
+{
+    "result": [
+        {
+            "poll_type": "discu_message",
+            "value": {
+                "content": [
+                    [
+                        "font",
+                        {
+                            "color": "000000",
+                            "name": "微软雅黑",
+                            "size": 10,
+                            "style": [
+                                0,
+                                0,
+                                0
+                            ]
+                        }
+                    ],
+                    "好啊",
+                ],
+                "from_uin": 2322423201,
+                "did": 2322423201,
+                "msg_id": 50873,
+                "msg_type": 0,
+                "send_uin": 3680220215,
+                "time": 1450687625,
+                "to_uin": 931996776
+            }
+        }
+    ],
+    "retcode": 0
+}
+```
 这里有几点需要注意：
 
 1. 服务端收到这个请求后，如果没有新消息，会保持住一段时间的连接才会释放，所以最大连接时间不要设置太短。
 2. Web QQ 无法接受图片、@别人、自定义表情等消息
 3. 如果消息内容为表情，`content[1]`的内容就不是`String`类型了，而是一个`JSONArray`类型，里面有表情的编号。
 4. 所以`content`的长度并不一定只有2位，如果消息的内容为文字和表情的混排，那么`content`的每一位都是分割后的文字或表情。
-5. 这个请求有时候会返回`retcode`的值为`103`，此时需要通过网页登录 QQ，确认能收到消息后点击设置-退出登录。再重新尝试使用 Api。
+5. 这个请求有时候会返回`retcode`的值为`103`，此时需要通过网页登录 QQ，确认能收到消息后点击设置 - 退出登录。再重新尝试使用 Api。
 
 ### 发送消息给好友
 
@@ -189,3 +227,39 @@ Referer：http://d1.web2.qq.com/proxy.html?v=20151105001&callback=1&id=2
 ```
 
 跟上面比只是将`to`替换成了`group_uin`，就不再重复了。
+
+### 发送讨论组消息
+
+请求 URL：http://d1.web2.qq.com/channel/send_discu_msg2
+
+Referer：http://d1.web2.qq.com/proxy.html?v=20151105001&callback=1&id=2
+
+请求参数只有一个`r`，值是一个 Json，内容为：
+
+```
+{
+    "did": #{discuss_id},
+    "content": [
+        "#{msg}",
+        [
+            "font",
+            {
+                "name": "宋体",
+                "size": 10,
+                "style": [
+                    0,
+                    0,
+                    0
+                ],
+                "color": "000000"
+            }
+        ]
+    ].to_string(),
+    "face": 522,
+    "clientid": 53999199,
+    "msg_id": 65890001,
+    "psessionid": "#{psessionid}",
+}
+```
+
+跟群消息比只是将`group_uin`替换成了`did`。
