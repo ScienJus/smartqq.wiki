@@ -1,4 +1,4 @@
-### 获得群列表
+### 获取群列表
 
 请求方式：Post
 
@@ -140,3 +140,31 @@ Referer：http://s.web2.qq.com/proxy.html?v=20130916001&callback=1&id=1
 - `vipinfo`的`u`为用户编号，`is_vip`为是否为会员，`vip_level`为会员等级。
 - `info`的`uin`为用户编号，`nick`为用户的昵称。
 
+
+### 获取讨论组列表
+
+请求方式：Get
+
+请求 URL：http://s.web2.qq.com/api/get_discus_list?clientid=53999199&psessionid=#{psessionid}&vfwebqq=#{vfwebqq}&t=0.1
+
+Referer：http://d1.web2.qq.com/proxy.html?v=20151105001&callback=1&id=2
+
+Url 中有两个动态参数，都是登录后返回的数据，就不再重复了。
+
+请求成功后会返回一个 Json 对象，格式为：
+
+```
+{
+    "retcode": 0,
+    "result": {
+        "dnamelist": [
+            {
+                "did": 167864331,
+                "name": "讨论组名",
+            }
+        ]
+    }
+}
+```
+
+当`retcode`的值为`0`时说明此次请求是成功的。`dnamelist`为讨论组列表，其中`did`为讨论组编号，`name`为讨论组名称。
