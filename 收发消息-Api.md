@@ -100,7 +100,6 @@ Referer：http://d1.web2.qq.com/proxy.html?v=20151105001&callback=1&id=2
 如果是讨论组消息，`poll_type`会变为`discu_message`，`did`为讨论组的编号，其他的字段都和群消息相同。
 
 ```
-```
 {
     "result": [
         {
